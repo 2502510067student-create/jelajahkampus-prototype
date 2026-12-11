@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JelajahKampus</title>
+<meta name="claude:search" content="Prototype interaktif aplikasi direktori dan denah kampus bernama JelajahKampus. Pengguna masuk dengan email kampus, mencari tempat, melihat detail, menambah info, menambah lokasi, dan mengikuti rute di denah. Tampilan mobile berwarna biru dengan kartu putih. Mirip aplikasi peta kampus.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#2563EB;--primary-bg:#DBEAFE;--accent:#0D9488;--accent-bg:#CCFBF1;--bg:#F8FAFC;--card:#FFFFFF;--text:#0F172A;--body:#475569;--ph:#94A3B8;--border:#E2E8F0;--ok:#16A34A;--ok-bg:#DCFCE7;--warn:#D97706;--warn-bg:#FEF3C7;--err:#DC2626;--err-bg:#FEE2E2;--map:#F8FAFC;--sheet-shadow:rgba(15,23,42,.14);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--primary:#3B82F6;--primary-bg:#1E3A8A;--accent:#2DD4BF;--accent-bg:#134E4A;--bg:#0B1220;--card:#111827;--text:#F1F5F9;--body:#CBD5E1;--ph:#94A3B8;--border:#1F2937;--ok-bg:#14532D;--warn-bg:#451A03;--err-bg:#450A0A;--map:#0B1220}}
+:root[data-theme="dark"]{--primary:#3B82F6;--primary-bg:#1E3A8A;--accent:#2DD4BF;--accent-bg:#134E4A;--bg:#0B1220;--card:#111827;--text:#F1F5F9;--body:#CBD5E1;--ph:#94A3B8;--border:#1F2937;--ok-bg:#14532D;--warn-bg:#451A03;--err-bg:#450A0A;--map:#0B1220}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:14px;line-height:1.4}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:left}
+input,textarea{font:inherit;color:var(--text)}
+#app{max-width:430px;margin:0 auto;min-height:100dvh;position:relative;background:var(--bg)}
+.screen{min-height:100dvh;display:flex;flex-direction:column;position:relative}
+.pad{padding:16px}
+.col{display:flex;flex-direction:column}.row{display:flex;align-items:center}
+.gap4{gap:4px}.gap8{gap:8px}.gap12{gap:12px}.gap16{gap:16px}
+.grow{flex:1;min-width:0}
+h1{font-size:22px;margin:0;font-weight:700}h2{font-size:18px;margin:0;font-weight:600}
+.sub{color:var(--body);font-size:14px}.cap{font-size:12px;font-weight:500;color:var(--body)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 16px;border-radius:12px;font-weight:600;font-size:15px;text-align:center;width:100%}
+.btn.primary{background:var(--primary);color:#fff}.btn.sec{background:var(--card);border:1px solid var(--border);color:var(--text)}.btn.danger{background:var(--err);color:#fff}
+.btn:active{transform:scale(.98)}.btn[disabled]{opacity:.5}
+.ic{flex:none;display:block}
+.iconbtn{width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex:none}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;font-weight:500}.req{color:var(--err)}
+.box{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:0 14px;min-height:48px}
+.box:focus-within{border:2px solid var(--primary);padding:0 13px}
+.box.err{border:2px solid var(--err);padding:0 13px}
+.box input{flex:1;min-width:0;border:0;outline:0;background:none;padding:13px 0;font-size:14px}
+textarea.ta{width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;resize:none;outline:0;font-size:13px}
+textarea.ta:focus{border:2px solid var(--primary);padding:13px}
+.errtxt{color:var(--err);font-size:12px;font-weight:500;min-height:0}
+.chip{border-radius:999px;padding:8px 16px;font-size:13px;font-weight:500;background:var(--card);border:1px solid var(--border);color:var(--body);white-space:nowrap}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.card{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px;width:100%}
+.thumb{width:80px;height:80px;border-radius:12px;background:var(--accent-bg);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.cbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cname{font-weight:600;font-size:14px}
+.cdesc{font-size:12px;color:var(--body)}
+.meta{display:flex;align-items:center;gap:8px}
+.badge{background:var(--accent-bg);color:var(--accent);border-radius:999px;padding:2px 8px;font-size:12px;font-weight:500}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.dist{font-size:12px;font-weight:500;color:var(--body)}
+mark{background:none;color:var(--primary);font-weight:700}
+.nav{position:sticky;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--border);padding:10px 16px 14px;z-index:5}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--ph)}
+.nav button.on{color:var(--primary);font-weight:600}
+.foot{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--border);padding:12px 16px 16px;display:flex;flex-direction:column;gap:10px;z-index:5;box-shadow:0 -4px 14px var(--sheet-shadow)}
+.fab{position:fixed;bottom:calc(86px + env(safe-area-inset-bottom,0px));right:max(16px,calc(50% - 215px + 16px));display:flex;align-items:center;gap:8px;background:var(--primary);color:#fff;border-radius:999px;padding:14px 20px 14px 16px;font-weight:700;font-size:14px;box-shadow:0 6px 14px rgba(37,99,235,.35);z-index:6}
+.topbar{display:flex;align-items:center;gap:10px;padding:12px 16px 0}
+.topbar h2{flex:1;text-align:center}
+.hero{height:180px;border-radius:16px;background:var(--accent-bg);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px}
+.irow{display:flex;align-items:center;gap:12px}
+.irow+.irow{margin-top:14px}
+.ico{width:36px;height:36px;border-radius:50%;background:var(--accent-bg);display:flex;align-items:center;justify-content:center;flex:none}
+.lbl{font-size:12px;font-weight:500;color:var(--ph)}.val{font-size:14px;font-weight:600}
+.banner{background:var(--primary);color:#fff;border-radius:16px;padding:16px;display:flex;align-items:center;gap:12px}
+.banner b{font-size:16px}
+.pill{display:inline-flex;align-items:center;gap:4px;background:#fff;color:var(--primary);border-radius:999px;padding:8px 10px 8px 14px;font-weight:600;font-size:13px;margin-top:12px}
+.miniill{width:92px;height:92px;border-radius:14px;background:rgba(255,255,255,.18);flex:none;position:relative}
+.mapwrap{position:relative;flex:1;background:var(--map);overflow:hidden}
+.mapwrap svg{display:block;width:100%;height:auto}
+.mapfull{overflow:auto}
+.float{position:absolute;z-index:4}
+.sheet{background:var(--card);border-radius:24px 24px 0 0;padding:8px 16px 18px;box-shadow:0 -4px 16px var(--sheet-shadow);display:flex;flex-direction:column;gap:14px;position:relative;z-index:5}
+.handle{width:40px;height:4px;border-radius:2px;background:var(--border);margin:0 auto}
+.dcard{background:var(--primary);color:#fff;border-radius:16px;padding:16px;display:flex;align-items:center;gap:14px;box-shadow:0 8px 16px rgba(37,99,235,.28)}
+.dcard .ti{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex:none}
+.empty{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:24px 8px}
+.ill{width:124px;height:124px;border-radius:50%;background:var(--primary-bg);display:flex;align-items:center;justify-content:center;position:relative}
+.big{width:112px;height:112px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(398px,calc(100% - 32px));background:var(--ok);color:#fff;border-radius:12px;padding:14px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:13px;z-index:50;box-shadow:0 6px 16px rgba(15,23,42,.25);animation:tin .25s ease-out}
+.toast.bad{background:var(--err)}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
+.dlg{background:var(--card);border-radius:24px;padding:24px;width:min(326px,100%);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.pop{position:absolute;z-index:20;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:6px;box-shadow:0 8px 20px rgba(15,23,42,.18);width:260px}
+.pop button{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:500}
+.pop button.on{background:var(--primary-bg);color:var(--primary);font-weight:600}
+.step{display:flex;align-items:center;gap:12px}
+.dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:var(--border)}
+.dot.done{background:var(--ok)}.dot.cur{background:var(--warn-bg);border:2px solid var(--warn)}
+.upload{border:1.5px dashed var(--ph);border-radius:12px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--body);text-align:center;cursor:pointer;position:relative}
+.upload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload img{max-height:120px;border-radius:8px}
+.nlbox{height:240px;overflow:auto;border-radius:12px;border:1px solid var(--border);background:var(--map)}
+.nlbox svg{display:block;width:100%;height:auto;cursor:crosshair}
+.splash{background:var(--primary);color:#fff;align-items:center;justify-content:center;gap:10px;text-align:center}
+.splash .logo{width:112px;height:112px;border-radius:31px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(0,0,0,.2);animation:lg .9s cubic-bezier(.2,.8,.2,1) both}
+.splash h1{font-size:28px;animation:fu .8s .5s both}.splash p{margin:0;opacity:.85;animation:fu .8s .65s both}
+.splash .bar{position:absolute;bottom:84px;width:120px;height:4px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+.splash .bar i{display:block;height:100%;background:#fff;animation:ld 2.2s linear both}
+@keyframes lg{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes fu{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes ld{from{width:0}to{width:100%}}
+.hide{display:none}
+.hint{font-size:12px;color:var(--ph)}
+a{color:var(--primary)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+'use strict';
+var ICONS = {
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>', star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  logout:'<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>', plus:'<path d="M12 5v14M5 12h14"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>', mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', pin:'<path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  back:'<path d="M19 12H5M12 19l-7-7 7-7"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>', eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0112 6c6 0 10 6 10 6a17 17 0 01-3.2 3.9M6.6 7.6A17 17 0 002 12s4 7 10 7a9.7 9.7 0 004.2-1"/>',
+  camera:'<path d="M4 7h3l2-3h6l2 3h3a1 1 0 011 1v11a1 1 0 01-1 1H4a1 1 0 01-1-1V8a1 1 0 011-1z"/><circle cx="12" cy="13" r="4"/>', filter:'<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',
+  building:'<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>', chevron:'<path d="M9 6l6 6-6 6"/>', down:'<path d="M6 9l6 6 6-6"/>',
+  check:'<path d="M5 12l5 5 9-10"/>', turnL:'<path d="M9 14l-5-5 5-5"/><path d="M4 9h10a6 6 0 016 6v5"/>', turnR:'<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 00-6 6v5"/>',
+  straight:'<path d="M12 20V5M6 11l6-6 6 6"/>', flag:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>', walk:'<circle cx="13" cy="4" r="2"/><path d="M8 21l3-7-2-3 3-3 3 3h3M11 14l3 2v5"/>'
+};
+function ic(n, s, c) { return '<svg class="ic" width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="' + (c || 'currentColor') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[n] + '</svg>'; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+var mem = {};
+var store = {
+  get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return mem[k] !== undefined ? mem[k] : d; } },
+  set: function (k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ===== DATA ===== */
+var START = [844, 1389], MS = 0.25;
+var R_CAMP = [[844, 1389], [844, 1255], [1439, 1255], [1439, 1229]];
+var P0 = [
+  { id: 'daramista', name: 'Gedung Daramista', kat: 'Gedung', loc: 'Area barat kampus', desc: 'Gedung kuliah di sisi barat kampus.', jam: 'Senin–Sabtu · 07.00–16.00 WIB', fasil: 'Ruang kelas, toilet', m: 170, visits: 640, ord: 3, pin: [247, 1215], route: [[844, 1389], [844, 1230], [332, 1230]], bld: 'daramista', kw: '' },
+  { id: 'kapanjin', name: 'Gedung Kapanjin', kat: 'Gedung', loc: 'Area barat laut kampus', desc: 'Gedung utama di dekat Musholla dan Lap. Basket.', jam: 'Senin–Sabtu · 07.00–16.00 WIB', fasil: 'Ruang kelas, toilet', m: 180, visits: 720, ord: 2, pin: [433, 690], route: [[844, 1389], [844, 800], [703, 800]], bld: 'kapanjin', kw: '' },
+  { id: 'campaka', name: 'Gedung Campaka', kat: 'Gedung', loc: 'Area timur kampus', desc: 'Gedung berisi lab, perpustakaan, dan ruang administrasi.', jam: 'Senin–Sabtu · 07.00–16.00 WIB', fasil: 'Lab, perpustakaan, ruang administrasi', m: 190, visits: 980, ord: 1, pin: [1290, 650], route: R_CAMP, bld: 'campaka', kw: '' },
+  { id: 'gor', name: 'Gor Ahmad Dahlan', kat: 'Gedung', loc: 'Area barat daya kampus', desc: 'Gor untuk kegiatan olahraga dan acara kampus.', jam: 'Setiap hari · 06.00–21.00 WIB', fasil: 'Lapangan, ruang ganti, toilet', m: 260, visits: 760, ord: 10, pin: [298, 1940], route: [[844, 1389], [680, 1389], [680, 1830], [298, 1830], [298, 1878]], bld: 'gor', kw: 'gor ahmad dahlan olahraga' },
+  { id: 'tuan', name: 'Tuan Ghube', kat: 'Gedung', loc: 'Area barat kampus', desc: 'Gedung di sebelah Gedung Daramista.', jam: 'Senin–Sabtu · 07.00–16.00 WIB', fasil: 'Ruang kelas', m: 150, visits: 410, ord: 11, pin: [485, 1340], route: [[844, 1389], [844, 1230], [485, 1230], [485, 1293]], bld: 'tuan', kw: 'ghube tuan' },
+  { id: 'kantin', name: 'Kantin', kat: 'Fasilitas', loc: 'Area utara kampus', desc: 'Tempat makan dan minum untuk civitas kampus.', jam: 'Setiap hari · 07.00–17.00 WIB', fasil: 'Makanan, minuman, tempat duduk', m: 330, visits: 2480, ord: 6, pin: [618, 255], route: [[844, 1389], [844, 380], [618, 380], [618, 305]], bld: 'kantin', kw: 'makan minum' },
+  { id: 'musholla', name: 'Musholla', kat: 'Fasilitas', loc: 'Samping Gedung Kapanjin', desc: 'Tempat ibadah di samping Gedung Kapanjin.', jam: 'Setiap hari · 24 jam', fasil: 'Tempat wudhu, area sholat', m: 250, visits: 1180, ord: 7, pin: [618, 490], route: [[844, 1389], [844, 543], [703, 543]], bld: 'musholla', kw: 'mushola masjid sholat ibadah' },
+  { id: 'lab', name: 'Laboratorium Komputer', kat: 'Fasilitas', loc: 'Gedung Campaka · Lantai 3', desc: 'Laboratorium untuk praktikum dan kegiatan belajar berbasis komputer.', jam: 'Senin–Sabtu · 07.00–16.00 WIB', fasil: 'Komputer, proyektor, Wi-Fi', m: 190, visits: 1430, ord: 5, pin: [1090, 660], route: R_CAMP, bld: 'campaka', kw: 'lab komputer praktikum' },
+  { id: 'perpus', name: 'Perpustakaan', kat: 'Fasilitas', loc: 'Gedung Campaka · Lantai 1', desc: 'Ruang baca dan koleksi buku kampus.', jam: 'Senin–Jumat · 08.00–16.00 WIB', fasil: 'Ruang baca, koleksi buku, Wi-Fi', m: 190, visits: 1920, ord: 4, pin: [1480, 660], route: R_CAMP, bld: 'campaka', kw: 'perpus buku baca' },
+  { id: 'edu', name: 'Ruang Edutorium (Jeghetembha)', kat: 'Fasilitas', loc: 'Gedung Campaka · Lantai 1', desc: 'Ruang pertemuan dan kegiatan bersama.', jam: 'Sesuai jadwal kegiatan', fasil: 'Ruang pertemuan, proyektor', m: 200, visits: 360, ord: 13, pin: [1290, 900], route: R_CAMP, bld: 'campaka', kw: 'edutorium jeghetembha' },
+  { id: 'aula', name: 'Aula Pesantren', kat: 'Fasilitas', loc: 'Gedung Campaka · Lantai 3', desc: 'Aula untuk acara dan kegiatan pesantren.', jam: 'Sesuai jadwal kegiatan', fasil: 'Aula, panggung, sound system', m: 200, visits: 590, ord: 12, pin: [1440, 1110], route: R_CAMP, bld: 'campaka', kw: 'aula pesantren acara' },
+  { id: 'pmb', name: 'Ruang PMB (Mengurus Pendaftaran)', kat: 'Administrasi', loc: 'Gedung Campaka · Lantai 1', desc: 'Tempat mengurus pendaftaran mahasiswa baru.', jam: 'Senin–Jumat · 08.00–15.00 WIB', fasil: 'Layanan pendaftaran', m: 190, visits: 1210, ord: 8, pin: [1090, 900], route: R_CAMP, bld: 'campaka', kw: 'pmb pendaftaran penerimaan mahasiswa baru' },
+  { id: 'akademik', name: 'Ruang Akademik (Mengurus KRS)', kat: 'Administrasi', loc: 'Gedung Campaka · Lantai 2', desc: 'Tempat mengurus KRS dan layanan akademik.', jam: 'Senin–Jumat · 08.00–15.00 WIB', fasil: 'Layanan KRS dan akademik', m: 190, visits: 1650, ord: 9, pin: [1480, 900], route: R_CAMP, bld: 'campaka', kw: 'akademik krs kartu rencana studi' }
+];
+var BLD = { kantin: 'kantin', sispro: null, kapanjin: 'kapanjin', musholla: 'musholla', campaka: 'campaka', daramista: 'daramista', tuan: 'tuan', panggung: null, gor: 'gor' };
+var CENTERS = [['Kantin', 618, 167], ['Sispro', 1480, 350], ['Gedung Kapanjin', 433, 800], ['Musholla', 618, 543], ['Gedung Campaka', 1290, 790], ['Gedung Daramista', 247, 1470], ['Tuan Ghube', 485, 1467], ['Panggung Pojur', 1301, 1505], ['Gor Ahmad Dahlan', 298, 2055]];
+var FACILITIES = ['Toilet', 'Mushola', 'Wi-Fi', 'ATM', 'Parkir', 'Akses Disabilitas'];
+var CATS = ['Semua', 'Gedung', 'Fasilitas', 'Administrasi'];
+var SORTS = { terdekat: 'Terdekat', sering: 'Paling Sering Dikunjungi', terbaru: 'Terbaru Ditambahkan' };
+
+/* ===== STATE ===== */
+var S = {
+  view: 'splash', p: {}, stack: [], timers: [], modal: null,
+  user: store.get('jk_user', null), cat: 'Semua', sort: 'terdekat', dd: false, q: '',
+  recent: store.get('jk_recent', ['Ruang Akademik', 'Aula Pesantren', 'Kantin']),
+  extra: store.get('jk_extra', []), pending: store.get('jk_pending', []),
+  info: null, nl: null, pw: false, role: 'user', atab: 'menunggu', rej: null, reqs: null, over: store.get('jk_over', {})
+};
+function allPlaces() { return P0.concat(S.extra); }
+function placeById(id) { var a = allPlaces(); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
+function mnt(p) { return Math.max(1, Math.ceil(p.m / 80)); }
+var app = document.getElementById('app');
+var REASONS = ['Info tidak akurat', 'Info tidak lengkap', 'Foto tidak sesuai', 'Lainnya'];
+function applyOver(p) { var o = S.over[p.id]; if (o) { if (o.jam) p.jam = o.jam; if (o.fasil) p.fasil = o.fasil; if (o.catatan) p.catatan = o.catatan; } }
+function seedReqs() {
+  var n = Date.now(), h = 3600e3;
+  return [
+    { id: 's1', type: 'info', placeId: 'lab', name: 'Laboratorium Komputer', by: 'budi@kampus.ac.id', at: n - 2 * h, status: 'menunggu', jam: 'Senin–Sabtu · 07.00–20.00 WIB', fasil: ['Toilet', 'ATM'], note: 'Dekat tangga menuju lantai 3', photo: 'foto_lab_komputer.jpg' },
+    { id: 's2', type: 'info', placeId: 'perpus', name: 'Perpustakaan', by: 'sari@kampus.ac.id', at: n - 5 * h, status: 'menunggu', jam: 'Senin–Jumat · 08.00–17.00 WIB', fasil: [], note: '', photo: '' },
+    { id: 's3', type: 'info', placeId: 'kantin', name: 'Kantin', by: 'dewi@kampus.ac.id', at: n - 26 * h, status: 'menunggu', jam: '', fasil: ['Toilet', 'Parkir'], note: '', photo: 'kantin.jpg' },
+    { id: 's4', type: 'info', placeId: 'musholla', name: 'Musholla', by: 'rina@kampus.ac.id', at: n - 30 * h, status: 'disetujui', jam: 'Setiap hari · 24 jam', fasil: [], note: '', photo: '' },
+    { id: 's5', type: 'info', placeId: 'gor', name: 'Gor Ahmad Dahlan', by: 'wati@kampus.ac.id', at: n - 96 * h, status: 'ditolak', reason: 'Info tidak akurat', jam: 'Setiap hari · 03.00–04.00 WIB', fasil: [], note: '', photo: '' }
+  ];
+}
+S.reqs = store.get('jk_reqs', null) || seedReqs(); store.set('jk_reqs', S.reqs);
+allPlaces().forEach(applyOver);
+function saveExtra() { var keep = S.extra.map(function (x) { var c = {}; for (var k in x) c[k] = x[k]; if (c.photo && c.photo.length > 150000) c.photo = null; return c; }); store.set('jk_extra', keep); }
+
+/* ===== UTIL ===== */
+function toast(msg, bad) {
+  var t = document.createElement('div'); t.className = 'toast' + (bad ? ' bad' : ''); t.innerHTML = ic(bad ? 'x' : 'check', 20, '#fff') + '<span>' + esc(msg) + '</span>';
+  document.body.appendChild(t); setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2800);
+}
+function clearTimers() { S.timers.forEach(function (t) { clearInterval(t); clearTimeout(t); }); S.timers = []; }
+function go(view, p, opt) {
+  opt = opt || {}; clearTimers(); S.dd = false;
+  if (opt.reset) S.stack = []; else if (!opt.replace) S.stack.push({ view: S.view, p: S.p });
+  S.view = view; S.p = p || {}; render(); window.scrollTo(0, 0);
+}
+function back() { clearTimers(); S.dd = false; var prev = S.stack.pop(); if (!prev) { S.view = 'home'; S.p = {}; } else { S.view = prev.view; S.p = prev.p; } render(); window.scrollTo(0, 0); }
+function match(p, q) {
+  var tk = q.toLowerCase().split(/\s+/).filter(Boolean); if (!tk.length) return false;
+  var h = (p.name + ' ' + p.kat + ' ' + p.loc + ' ' + (p.kw || '')).toLowerCase();
+  return tk.every(function (t) { return h.indexOf(t) >= 0; });
+}
+function hl(t, q) {
+  var tk = q.trim().split(/\s+/).filter(Boolean).map(function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+  if (!tk.length) return esc(t);
+  var re = new RegExp('(' + tk.join('|') + ')', 'ig');
+  return t.split(re).map(function (s, i) { return i % 2 ? '<mark>' + esc(s) + '</mark>' : esc(s); }).join('');
+}
+function dist(a, b) { return Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1])); }
+function nearest(pt) { var best = null, bd = 1e9; CENTERS.forEach(function (c) { var d = dist(pt, [c[1], c[2]]); if (d < bd) { bd = d; best = c[0]; } }); return best; }
+function readPhoto(file, ok, bad) {
+  if (!file) return;
+  if (!/^image\/(jpeg|png)$/.test(file.type)) { bad('Format foto harus JPG atau PNG.'); return; }
+  if (file.size > 5 * 1024 * 1024) { bad('Ukuran foto maksimal 5MB.'); return; }
+  var r = new FileReader(); r.onload = function () { ok(r.result, file.name); }; r.readAsDataURL(file);
+}
+
+/* ===== PETA ===== */
+var BL = [
+  { id: 'kantin', f: '#BFD7FF', s: '#8FB4F5', r: [533, 30, 170, 275] },
+  { id: 'sispro', f: '#FBE59A', s: '#E8C85A', r: [1373, 119, 213, 466] },
+  { id: 'kapanjin', f: '#E4D4FA', s: '#C7A9F0', p: [[163, 405], [332, 405], [332, 620], [703, 620], [703, 976], [197, 976], [197, 1165], [163, 1165]] },
+  { id: 'musholla', f: '#A9EEF3', s: '#6FD3DD', r: [533, 467, 170, 153] },
+  { id: 'campaka', f: '#F7C6DE', s: '#E898BE', p: [[997, 585], [1586, 585], [1586, 1229], [1292, 1229], [1292, 976], [997, 976]] },
+  { id: 'daramista', f: '#F9C5C5', s: '#EE9A9A', r: [163, 1164, 169, 607] },
+  { id: 'tuan', f: '#FAD7AE', s: '#F0B677', r: [332, 1293, 305, 348] },
+  { id: 'panggung', f: '#F5A8A0', s: '#E8766B', r: [1085, 1413, 433, 185] },
+  { id: 'gor', f: '#F9C5C5', s: '#EE9A9A', r: [163, 1878, 270, 353] }
+];
+var PATHS = [[[844, 1389], [844, 380]], [[618, 305], [618, 380], [844, 380]], [[703, 543], [844, 543]], [[703, 800], [844, 800]], [[332, 1230], [844, 1230], [844, 1255], [1439, 1255], [1439, 1229]], [[485, 1230], [485, 1293]], [[844, 1389], [680, 1389], [680, 1830], [298, 1830], [298, 1878]]];
+var ENTR = [[1439, 1229], [703, 800], [703, 543], [618, 305], [332, 1230], [485, 1293], [298, 1878]];
+function pdat(p) { return p.map(function (q, i) { return (i ? 'L' : 'M') + q[0] + ' ' + q[1]; }).join(' '); }
+function shp(b, attr, inset) {
+  var s, cx, cy;
+  if (b.r) { cx = b.r[0] + b.r[2] / 2; cy = b.r[1] + b.r[3] / 2; s = '<rect x="' + b.r[0] + '" y="' + b.r[1] + '" width="' + b.r[2] + '" height="' + b.r[3] + '" rx="22" ' + attr + '/>'; }
+  else { var xs = b.p.map(function (q) { return q[0]; }), ys = b.p.map(function (q) { return q[1]; }); cx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2; cy = (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2; s = '<polygon points="' + b.p.map(function (q) { return q.join(','); }).join(' ') + '" stroke-linejoin="round" ' + attr + '/>'; }
+  return inset ? '<g transform="translate(' + cx + ' ' + cy + ') scale(.9) translate(' + (-cx) + ' ' + (-cy) + ')">' + s + '</g>' : s;
+}
+function lab(t, x, y, size, rot) {
+  var lines = t.split('\n'), out = '';
+  lines.forEach(function (l, i) { out += '<tspan x="0" dy="' + (i ? size * 1.15 : 0) + '">' + esc(l) + '</tspan>'; });
+  var oy = -((lines.length - 1) * size * 1.15) / 2 + size * 0.35;
+  return '<text transform="translate(' + x + ',' + y + ')' + (rot ? ' rotate(-90)' : '') + '" y="' + oy + '" text-anchor="middle" font-size="' + size + '" font-weight="700" fill="#0F172A" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="12" stroke-linejoin="round" paint-order="stroke" pointer-events="none" style="font-family:inherit">' + out + '</text>';
+}
+function pinSVG(x, y, name, big) {
+  var w = Math.max(240, name.length * 23 + 50);
+  var lx = Math.max(10, Math.min(1590 - w, x - w / 2));
+  return '<g pointer-events="none"><circle cx="' + x + '" cy="' + y + '" r="' + (big ? 74 : 54) + '" fill="#2563EB" opacity=".18"/><circle cx="' + x + '" cy="' + y + '" r="' + (big ? 42 : 30) + '" fill="#2563EB" stroke="#fff" stroke-width="10"/>' +
+    '<g transform="translate(' + (x - 21) + ',' + (y - 21) + ') scale(1.75)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></g>' +
+    (name ? '<rect x="' + lx + '" y="' + (y - 130) + '" width="' + w + '" height="64" rx="32" fill="#fff" stroke="#E2E8F0" stroke-width="3"/><text x="' + (lx + w / 2) + '" y="' + (y - 86) + '" text-anchor="middle" font-size="36" font-weight="700" fill="#0F172A" style="font-family:inherit">' + esc(name) + '</text>' : '') + '</g>';
+}
+function mapSVG(o) {
+  o = o || {};
+  var c = o.click ? ' data-act="bld" style="cursor:pointer"' : '';
+  var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (o.vb || '0 0 1600 2300') + '" preserveAspectRatio="xMidYMid meet"' + (o.id ? ' id="' + o.id + '"' : '') + '>';
+  s += '<rect x="-600" y="-600" width="2800" height="3500" fill="' + (o.dark ? '#0B1220' : '#F8FAFC') + '"/>';
+  s += '<rect x="748" y="1480" width="194" height="830" rx="10" fill="#E9E7E2" stroke="#D5D2CB" stroke-width="6"/><circle cx="844" cy="1390" r="141" fill="#E9E7E2" stroke="#D5D2CB" stroke-width="6"/><path d="M844 1560V2300" stroke="#FFFFFF" stroke-width="7" stroke-dasharray="34 28" fill="none"/><circle cx="844" cy="1390" r="64" fill="#D4F0CF" stroke="#B9E2B3" stroke-width="6"/>';
+  PATHS.forEach(function (p) { s += '<path d="' + pdat(p) + '" fill="none" stroke="#D9DEE6" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>'; });
+  PATHS.forEach(function (p) { s += '<path d="' + pdat(p) + '" fill="none" stroke="#FFFFFF" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>'; });
+  [[332, 467, 201, 153], [332, 976, 371, 188], [997, 976, 295, 188]].forEach(function (a) { s += '<rect x="' + a[0] + '" y="' + a[1] + '" width="' + a[2] + '" height="' + a[3] + '" rx="18" fill="#D4F0CF" stroke="#B9E2B3" stroke-width="6"/>'; });
+  var tr = [], x, y;
+  for (x = 372; x < 520; x += 56) for (y = 505; y < 600; y += 52) tr.push([x, y]);
+  for (x = 372; x < 690; x += 58) { tr.push([x, 1010]); tr.push([x, 1130]); }
+  for (x = 1037; x < 1280; x += 58) { tr.push([x, 1010]); tr.push([x, 1130]); }
+  [[1010, 1330], [1060, 1420], [1010, 1520], [1180, 1330], [1330, 1330], [960, 1620], [1180, 1700], [1330, 1760], [1480, 1700], [1500, 1380], [560, 1730], [560, 1850], [600, 2150], [1060, 1900], [760, 300], [920, 200], [1000, 300], [1100, 200], [1200, 300]].forEach(function (t) { tr.push(t); });
+  tr.forEach(function (t) { s += '<circle cx="' + t[0] + '" cy="' + t[1] + '" r="22" fill="#9BD7A0"/><circle cx="' + (t[0] - 5) + '" cy="' + (t[1] - 5) + '" r="12" fill="#7EC789"/>'; });
+  s += '<rect x="464" y="976" width="107" height="188" rx="10" fill="#C9D3E0" stroke="#A9B6C8" stroke-width="6"/><rect x="478" y="992" width="79" height="156" rx="6" fill="none" stroke="#FFFFFF" stroke-width="5"/><path d="M478 1070H557" stroke="#FFFFFF" stroke-width="5"/><circle cx="517" cy="1070" r="22" fill="none" stroke="#FFFFFF" stroke-width="5"/>';
+  BL.forEach(function (b) { s += '<g' + c + ' data-b="' + b.id + '">' + shp(b, 'fill="' + b.f + '" stroke="' + b.s + '" stroke-width="8"') + shp(b, 'fill="#FFFFFF" fill-opacity=".28"', true) + '</g>'; });
+  ENTR.forEach(function (p) { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="17" fill="#FFFFFF" stroke="#64748B" stroke-width="6" pointer-events="none"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" fill="#64748B" pointer-events="none"/>'; });
+  s += '<g pointer-events="none"><circle cx="110" cy="120" r="62" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="6"/><polygon points="110,66 128,124 110,112 92,124" fill="#2563EB"/><text x="110" y="168" text-anchor="middle" font-size="30" font-weight="700" fill="#2563EB" style="font-family:inherit">U</text></g>';
+  s += lab('Kantin', 618, 167, 44, true) + lab('Sispro', 1480, 350, 44, true) + lab('Gedung\nKapanjin', 433, 800, 46) + lab('Gedung\nCampaka', 1290, 790, 50) + lab('Musholla', 618, 543, 32) + lab('Lap.\nBasket', 517, 1070, 28);
+  s += lab('Gedung Daramista', 247, 1470, 42, true) + lab('Tuan\nGhube', 485, 1467, 46) + lab('Panggung\nPojur', 1301, 1505, 42) + lab('Gor Ahmad\nDahlan', 298, 2055, 42);
+  (o.extra || []).forEach(function (p) { s += '<g data-act="detail" data-id="' + p.id + '" style="cursor:pointer"><circle cx="' + p.pin[0] + '" cy="' + p.pin[1] + '" r="40" fill="#0D9488" stroke="#fff" stroke-width="10"/><text x="' + p.pin[0] + '" y="' + (p.pin[1] - 62) + '" text-anchor="middle" font-size="34" font-weight="700" fill="#0F172A" stroke="#fff" stroke-width="10" paint-order="stroke" style="font-family:inherit">' + esc(p.name) + '</text></g>'; });
+  if (o.route) {
+    s += '<path id="rp" d="' + pdat(o.route) + '" fill="none" stroke="#2563EB" stroke-width="16" stroke-dasharray="2 34" stroke-linecap="round" stroke-linejoin="round"/>';
+    s += '<circle id="uring" cx="' + o.route[0][0] + '" cy="' + o.route[0][1] + '" r="62" fill="#2563EB" opacity=".2"/><circle id="udot" cx="' + o.route[0][0] + '" cy="' + o.route[0][1] + '" r="28" fill="#2563EB" stroke="#fff" stroke-width="9"/>';
+  }
+  if (o.pin) s += pinSVG(o.pin[0], o.pin[1], o.pinName || '', true);
+  if (o.pick) s += pinSVG(o.pick[0], o.pick[1], '', true);
+  return s + '</svg>';
+}
+function fitVB(pts, ratio) {
+  var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
+  var x0 = Math.min.apply(null, xs) - 260, x1 = Math.max.apply(null, xs) + 260, y0 = Math.min.apply(null, ys) - 330, y1 = Math.max.apply(null, ys) + 260;
+  var w = x1 - x0, h = y1 - y0;
+  if (w / h < ratio) { var nw = h * ratio; x0 -= (nw - w) / 2; w = nw; } else { var nh = w / ratio; y0 -= (nh - h) / 2; h = nh; }
+  return Math.round(x0) + ' ' + Math.round(y0) + ' ' + Math.round(w) + ' ' + Math.round(h);
+}
+function stepsOf(p) {
+  var pts = p.route.concat([p.pin]), segs = [];
+  for (var i = 0; i < pts.length - 1; i++) {
+    var len = dist(pts[i], pts[i + 1]); if (len < 1) continue;
+    var txt, icn = 'straight';
+    var m = Math.max(5, Math.round(len * MS / 5) * 5);
+    if (!segs.length) txt = 'Jalan lurus ' + m + ' m';
+    else {
+      var a = segs[segs.length - 1].v, b = [pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]], cr = a[0] * b[1] - a[1] * b[0];
+      icn = cr > 0 ? 'turnR' : 'turnL'; txt = 'Belok ' + (cr > 0 ? 'kanan' : 'kiri') + ', lalu jalan ' + m + ' m';
+    }
+    segs.push({ len: len, v: [pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]], txt: txt, icn: icn, m: m });
+  }
+  return segs;
+}
+
+/* ===== KOMPONEN ===== */
+function card(p) {
+  return '<button class="card" data-act="detail" data-id="' + p.id + '"><div class="thumb">' + (p.photo ? '<img src="' + p.photo + '" alt="">' : ic('building', 32, 'var(--accent)')) + '</div><div class="cbody"><div class="cname">' + esc(p.name) + '</div><div class="meta"><span class="badge">' + esc(p.kat) + '</span>' + (p.custom && !p.verified ? '<span class="badge" style="background:var(--warn-bg);color:var(--warn)">Belum diverifikasi</span>' : '') + '<span class="dist">' + p.m + ' m</span></div><div class="cdesc">' + esc(p.loc) + '</div></div>' + ic('chevron', 20, 'var(--ph)') + '</button>';
+}
+function nav(active) {
+  function t(a, i, l) { return '<button data-act="tab" data-t="' + a + '" class="' + (active === a ? 'on' : '') + '">' + ic(i, 24) + l + '</button>'; }
+  return '<nav class="nav">' + t('home', 'home', 'Beranda') + t('map', 'map', 'Denah') + t('rec', 'star', 'Rekomendasi') + '</nav>';
+}
+function topbar(title) { return '<div class="topbar"><button class="iconbtn" data-act="back" aria-label="Kembali">' + ic('back', 20) + '</button><h2>' + esc(title) + '</h2><div style="width:44px"></div></div>'; }
+function modalHTML() {
+  if (S.modal === 'reject' && S.rej) {
+    return '<div class="modal" data-act="modal-close"><div class="dlg" data-stop="1" style="align-items:stretch;text-align:left"><h2>Alasan Penolakan</h2><div class="sub" style="font-size:13px">Alasan akan dikirim ke pengguna yang mengajukan.</div><div class="chips">' + REASONS.map(function (r) { return '<button class="chip rjchip' + (S.rej.reason === r ? ' on' : '') + '" data-act="rej-r" data-r="' + r + '">' + r + '</button>'; }).join('') + '</div><textarea class="ta" id="rj-note" rows="3" placeholder="Tulis catatan untuk pengguna (opsional)...">' + esc(S.rej.note) + '</textarea><div class="row gap12"><button class="btn sec" style="width:110px;flex:none" data-act="modal-close">Batal</button><button class="btn danger" data-act="reject-send">Kirim Penolakan</button></div></div></div>';
+  }
+  if (S.modal !== 'logout') return '';
+  return '<div class="modal" data-act="modal-close"><div class="dlg" data-stop="1"><div class="big" style="width:64px;height:64px;background:var(--err-bg)">' + ic('logout', 28, 'var(--err)') + '</div><h2>Keluar dari Aplikasi?</h2><div class="sub">Sesi Anda akan diakhiri dan Anda perlu masuk kembali untuk mengakses atau menambahkan data lokasi.</div><div class="row gap12" style="width:100%;margin-top:4px"><button class="btn sec" data-act="modal-close">Batal</button><button class="btn danger" data-act="logout-yes">Ya, Keluar</button></div></div></div>';
+}
+
+/* ===== VIEWS ===== */
+var V = {};
+V.splash = function () {
+  return '<div class="screen splash"><div class="logo">' + ic('pin', 56, '#2563EB') + '</div><h1>JelajahKampus</h1><p>Temukan setiap sudut kampus dengan mudah</p><div class="bar"><i></i></div></div>';
+};
+V.login = function () {
+  var e = S.p.err || {};
+  return '<div class="screen pad" style="gap:20px;padding-top:56px"><div class="col" style="align-items:center;gap:10px;text-align:center"><div style="width:64px;height:64px;border-radius:20px;background:var(--primary);display:flex;align-items:center;justify-content:center">' + ic('pin', 32, '#fff') + '</div><h1>Selamat Datang</h1><div class="sub">Masuk untuk menjelajahi denah dan menambahkan titik lokasi</div></div>' +
+    '<div class="col gap16" style="margin-top:16px"><div class="field"><label for="em">Email Kampus</label><div class="box' + (e.em ? ' err' : '') + '">' + ic('mail', 20, 'var(--ph)') + '<input id="em" type="email" inputmode="email" autocomplete="username" placeholder="nama@kampus.ac.id" value="' + esc(S.p.em || '') + '"></div>' + (e.em ? '<div class="errtxt">' + esc(e.em) + '</div>' : '<div class="hint">Gunakan email kampus berakhiran .ac.id. Demo admin: admin@kampus.ac.id</div>') + '</div>' +
+    '<div class="field"><label for="pw">Kata Sandi</label><div class="box' + (e.pw ? ' err' : '') + '">' + ic('lock', 20, 'var(--ph)') + '<input id="pw" type="' + (S.pw ? 'text' : 'password') + '" autocomplete="current-password" placeholder="Masukkan kata sandi" value="' + esc(S.p.pw || '') + '"><button data-act="toggle-pw" aria-label="Tampilkan kata sandi">' + ic(S.pw ? 'eyeoff' : 'eye', 20, 'var(--ph)') + '</button></div>' + (e.pw ? '<div class="errtxt">' + esc(e.pw) + '</div>' : '') + '</div>' +
+    '<label class="row gap8" style="font-size:13px;font-weight:500;color:var(--body)"><input type="checkbox" id="rm"' + (S.p.rm ? ' checked' : '') + ' style="width:18px;height:18px"> Ingat saya</label></div>' +
+    (e.all ? '<div class="errtxt" style="margin-top:-4px">' + esc(e.all) + '</div>' : '') +
+    '<button class="btn primary" data-act="login">Masuk</button></div>';
+};
+V.home = function () {
+  var list = allPlaces().filter(function (p) { return S.cat === 'Semua' || p.kat === S.cat; });
+  var nm = S.user ? S.user.name : 'Pengguna';
+  return '<div class="screen"><div class="pad col gap16" style="padding-bottom:140px">' +
+    '<div class="row" style="justify-content:space-between;padding-top:4px"><div><h2>Halo, ' + esc(nm) + '</h2><div class="row gap4 cap">' + ic('pin', 14, 'var(--accent)') + 'Area aktif: Kampus Utama</div></div><button class="iconbtn" style="background:var(--err-bg);border-color:transparent" data-act="logout" aria-label="Keluar">' + ic('logout', 22, 'var(--err)') + '</button></div>' +
+    '<button class="box" data-act="search" style="width:100%">' + ic('search', 20, 'var(--ph)') + '<span style="color:var(--ph);padding:13px 0">Cari gedung, ruangan, atau fasilitas...</span></button>' +
+    '<div class="banner"><div class="grow"><b>Lihat Denah Lokasi Interaktif</b><br><button class="pill" data-act="tab" data-t="map">Buka Denah ' + ic('chevron', 16, 'var(--primary)') + '</button></div><div class="miniill"><svg viewBox="0 0 92 92" width="92" height="92"><rect x="10" y="10" width="32" height="28" rx="6" fill="#fff" opacity=".7"/><rect x="50" y="10" width="32" height="44" rx="6" fill="#fff" opacity=".5"/><rect x="10" y="46" width="32" height="36" rx="6" fill="#fff" opacity=".5"/><rect x="50" y="62" width="32" height="20" rx="6" fill="#99F6E4"/></svg></div></div>' +
+    '<div class="chips">' + CATS.map(function (c) { return '<button class="chip' + (S.cat === c ? ' on' : '') + '" data-act="cat" data-c="' + c + '">' + c + '</button>'; }).join('') + '</div>' +
+    '<div class="row" style="justify-content:space-between"><h2>Rekomendasi Lokasi</h2><button class="cap" style="color:var(--primary);font-weight:600;font-size:13px" data-act="tab" data-t="rec">Lihat Semua</button></div>' +
+    '<div class="col gap12">' + list.map(card).join('') + '</div></div>' +
+    '<button class="fab" data-act="addloc">' + ic('plus', 20, '#fff') + 'Tambah Lokasi</button>' + nav('home') + '</div>';
+};
+V.map = function () {
+  return '<div class="screen"><div class="pad" style="padding-bottom:8px"><button class="box" data-act="search" style="width:100%">' + ic('search', 20, 'var(--ph)') + '<span style="color:var(--ph);padding:13px 0">Cari gedung, ruangan, atau fasilitas...</span></button><div class="hint" style="margin-top:8px">Ketuk bangunan untuk melihat detail tempatnya.</div></div><div class="mapwrap mapfull">' + mapSVG({ click: true, extra: S.extra, dark: isDark() }) + '</div>' + nav('map') + '</div>';
+};
+function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark' || (document.documentElement.getAttribute('data-theme') !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); }
+V.search = function () {
+  return '<div class="screen"><div class="topbar"><button class="iconbtn" data-act="back" aria-label="Kembali">' + ic('back', 20) + '</button><div class="box grow" style="border:2px solid var(--primary);padding:0 12px">' + ic('search', 20, 'var(--primary)') + '<input id="si" type="search" autocomplete="off" placeholder="Cari tempat..." value="' + esc(S.q) + '"><button data-act="clear-q" aria-label="Hapus">' + ic('x', 18, 'var(--ph)') + '</button></div></div><div class="pad" id="res">' + resultsHTML() + '</div></div>';
+};
+function resultsHTML() {
+  var q = S.q.trim();
+  if (!q) {
+    return '<div class="row" style="justify-content:space-between;margin-bottom:6px"><b>Pencarian Terakhir</b>' + (S.recent.length ? '<button style="color:var(--primary);font-weight:600;font-size:12px" data-act="recent-clear">Hapus Semua</button>' : '') + '</div>' +
+      (S.recent.length ? S.recent.map(function (r, i) { return '<div class="row gap12" style="padding:8px 0"><button class="row gap12 grow" data-act="recent-use" data-i="' + i + '">' + ic('clock', 18, 'var(--ph)') + '<span class="sub">' + esc(r) + '</span></button><button data-act="recent-del" data-i="' + i + '" aria-label="Hapus">' + ic('x', 16, 'var(--ph)') + '</button></div>'; }).join('') : '<div class="hint">Belum ada pencarian.</div>');
+  }
+  var res = allPlaces().filter(function (p) { return match(p, q); });
+  if (!res.length) {
+    return '<div class="empty"><div class="ill">' + ic('pin', 60, 'var(--primary)') + '<div style="position:absolute;right:-4px;top:2px;width:36px;height:36px;border-radius:50%;background:var(--card);border:2px solid var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--primary);font-size:18px">?</div></div><h2>Tempat Tidak Ditemukan</h2><div class="sub">Maaf, lokasi ’' + esc(q) + '’ belum terdaftar di dalam denah kami. Periksa ejaan atau tambahkan lokasi ini sebagai titik baru.</div></div>' +
+      '<button class="btn primary" data-act="addloc" data-n="' + esc(q) + '">+ Tambah Lokasi Baru</button><button class="btn" style="color:var(--primary);min-height:40px" data-act="reset-q">Cari Ulang / Reset Kata Kunci</button>';
+  }
+  return '<div class="row" style="justify-content:space-between;margin-bottom:10px"><b>Hasil Pencarian</b><span class="cap">' + res.length + ' lokasi</span></div><div class="panel" style="padding:0;overflow:hidden">' + res.map(function (p, i) {
+    return '<button class="row gap12" style="width:100%;padding:12px;' + (i ? 'border-top:1px solid var(--border)' : '') + '" data-act="detail" data-id="' + p.id + '" data-from="search"><div class="ico" style="width:40px;height:40px">' + ic('building', 20, 'var(--accent)') + '</div><div class="grow"><div style="font-size:14px">' + hl(p.name, q) + '</div><div class="cap" style="font-weight:400">' + hl(p.loc, q) + '</div></div><span class="dist">' + p.m + ' m</span></button>';
+  }).join('') + '</div>';
+}
+V.rec = function () {
+  var feat = placeById('perpus'), list = allPlaces().filter(function (p) { return p.id !== 'perpus'; });
+  var maxOrd = Math.max.apply(null, allPlaces().map(function (p) { return p.ord; }));
+  if (S.sort === 'terdekat') list.sort(function (a, b) { return a.m - b.m; });
+  else if (S.sort === 'sering') list.sort(function (a, b) { return b.visits - a.visits; });
+  else list.sort(function (a, b) { return b.ord - a.ord; });
+  function metric(p) { return S.sort === 'terdekat' ? p.m + ' m' : (S.sort === 'sering' ? String(p.visits).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'x' : ((maxOrd - p.ord) * 2 + 1) + ' hr'); }
+  return '<div class="screen"><div class="pad col gap16" style="padding-bottom:24px;position:relative"><div><h1>Rekomendasi Lokasi</h1><div class="sub" style="margin-top:4px">Titik populer dan fasilitas utama di sekitar Anda</div></div>' +
+    '<div style="position:relative;align-self:flex-start"><button class="chip row gap8" style="color:var(--text);font-weight:600" data-act="sort-toggle">Urutkan: ' + SORTS[S.sort] + ' ' + ic('down', 16, 'var(--body)') + '</button>' +
+    (S.dd ? '<div class="pop" style="top:46px;left:0">' + Object.keys(SORTS).map(function (k) { return '<button data-act="sort-set" data-s="' + k + '" class="' + (S.sort === k ? 'on' : '') + '">' + (S.sort === k ? ic('check', 16, 'var(--primary)') : '<span style="width:16px"></span>') + SORTS[k] + '</button>'; }).join('') + '</div>' : '') + '</div>' +
+    '<div class="panel" style="padding:0;overflow:hidden"><div class="hero" style="border-radius:0;position:relative">' + ic('building', 56, 'var(--accent)') + '<span class="badge" style="position:absolute;left:12px;top:12px;background:var(--accent);color:#fff;font-weight:700;padding:4px 10px">Rekomendasi Utama</span></div><div class="col gap8" style="padding:14px"><b style="font-size:16px">' + esc(feat.name) + '</b><div class="row gap8 cap">' + ic('star', 16, 'var(--warn)') + '4,8 · ' + feat.visits.toLocaleString('id-ID') + ' kunjungan</div><button class="btn primary" data-act="route" data-id="perpus">Lihat di Denah</button></div></div>' +
+    '<div class="col gap12">' + list.map(function (p) { return card(p).replace('<span class="dist">' + p.m + ' m</span>', '<span class="dist">' + metric(p) + '</span>'); }).join('') + '</div></div>' + nav('rec') + '</div>';
+};
+V.detail = function () {
+  var p = placeById(S.p.id); if (!p) return '<div class="screen pad">Tempat tidak ditemukan.</div>';
+  function row(i, l, v) { return '<div class="irow"><div class="ico">' + ic(i, 18, 'var(--accent)') + '</div><div class="grow"><div class="lbl">' + l + '</div><div class="val">' + esc(v) + '</div></div></div>'; }
+  return '<div class="screen">' + topbar('Detail Info') + '<div class="pad col gap16" style="padding-bottom:170px"><div class="hero">' + (p.photo ? '<img src="' + p.photo + '" alt="">' : ic('building', 64, 'var(--accent)')) + '</div>' +
+    '<div class="col gap8"><h1>' + esc(p.name) + '</h1><div class="meta"><span class="badge">' + esc(p.kat) + '</span><span class="badge ok">Buka</span></div></div>' +
+    '<div class="panel">' + row('pin', 'Lokasi', p.loc) + row('clock', 'Jam Operasional', p.jam) + row('map', 'Jarak dari Anda', p.m + ' m · ±' + mnt(p) + ' menit jalan kaki') + row('building', 'Fasilitas', p.fasil) + (p.catatan ? row('flag', 'Catatan', p.catatan) : '') + '</div>' +
+    '<div class="panel col gap8"><b>Tentang Lokasi</b><div class="sub" style="font-size:13px">' + esc(p.desc) + '</div></div></div>' +
+    '<div class="foot"><b style="font-size:13px">Apakah info ini sudah sesuai?</b><div class="row gap12"><button class="btn sec" style="font-size:13px" data-act="info-less" data-id="' + p.id + '">Info Kurang Lengkap</button><button class="btn primary" style="font-size:13px" data-act="info-ok" data-id="' + p.id + '">Info Sudah Pas</button></div><button style="text-align:center;color:var(--primary);font-weight:600;font-size:12px;padding:2px" data-act="back">Bukan tempat ini? Kembali ke hasil pencarian</button></div></div>';
+};
+V.addinfo = function () {
+  var p = placeById(S.p.id), I = S.info;
+  return '<div class="screen">' + topbar('Lengkapi Info Lokasi') + '<div class="pad col gap16" style="padding-bottom:120px"><div class="sub" style="font-size:13px">Bantu pengguna lain dengan menambahkan info yang masih kurang untuk lokasi ini.</div>' +
+    '<div class="panel row gap12" style="padding:12px"><div class="ico" style="border-radius:12px;width:40px;height:40px">' + ic('building', 20, 'var(--accent)') + '</div><div><div class="lbl" style="font-size:11px">Lokasi dipilih</div><div class="val">' + esc(p.name) + ' · ' + esc(p.loc) + '</div></div></div>' +
+    '<div class="field"><label for="i-jam">Jam Operasional</label><div class="box">' + ic('clock', 20, 'var(--ph)') + '<input id="i-jam" placeholder="Contoh: 07.00 – 16.00 WIB" value="' + esc(I.jam) + '"></div></div>' +
+    '<div class="field"><label>Fasilitas yang Tersedia</label><div class="chips" id="fchips">' + FACILITIES.map(function (f) { return '<button class="chip' + (I.fasil.indexOf(f) >= 0 ? ' on' : '') + '" data-act="chip-f" data-f="' + f + '">' + f + '</button>'; }).join('') + '</div></div>' +
+    '<div class="field"><label for="i-note">Patokan / Catatan Tambahan</label><textarea class="ta" id="i-note" rows="3" placeholder="Tambahkan patokan sekitar atau info lain yang masih kurang...">' + esc(I.note) + '</textarea></div>' +
+    '<div class="field"><label>Unggah Foto (Opsional)</label><div id="photoArea">' + photoBox(I.photo, I.photoName) + '</div></div><div class="errtxt" id="ierr"></div></div>' +
+    '<div class="foot"><div class="row gap12"><button class="btn sec" style="width:120px;flex:none" data-act="back">Batal</button><button class="btn primary" data-act="submit-info">Kirim Info</button></div></div></div>';
+};
+function photoBox(ph, nm) {
+  if (ph) return '<div class="upload" style="cursor:default"><img src="' + ph + '" alt="Pratinjau foto"><span>' + esc(nm || 'foto') + '</span><button style="color:var(--err);font-weight:600" data-act="photo-clear">Hapus foto</button></div>';
+  return '<label class="upload">' + ic('camera', 24, 'var(--ph)') + 'Unggah foto lokasi (JPG/PNG, maks. 5MB)<input type="file" id="photo" accept="image/png,image/jpeg"></label>';
+}
+V.sent = function () {
+  var p = placeById(S.p.id);
+  return '<div class="screen pad" style="padding-top:90px;gap:14px;align-items:center;text-align:center"><div class="big" style="background:var(--warn-bg)">' + ic('clock', 56, 'var(--warn)') + '</div><h1>Info Terkirim</h1><div class="sub">Terima kasih sudah membantu melengkapi info ' + esc(p ? p.name : 'lokasi') + '. Info Anda sedang menunggu konfirmasi admin dan belum mengubah data yang tampil.</div>' +
+    '<div class="panel col gap12" style="width:100%;text-align:left;margin-top:6px"><div class="step"><div class="dot done">' + ic('check', 14, '#fff') + '</div><b style="font-size:14px">Info terkirim</b></div><div class="step"><div class="dot cur">' + ic('clock', 14, 'var(--warn)') + '</div><b style="font-size:14px">Menunggu pemeriksaan admin</b></div><div class="step"><div class="dot"></div><span style="font-weight:500;color:var(--ph)">Info diperbarui di aplikasi</span></div></div>' +
+    '<div class="col gap8" style="width:100%;margin-top:auto;padding-top:24px"><button class="btn primary" data-act="to-home">Kembali ke Beranda</button><button class="btn sec" data-act="search">Cari Tempat Lain</button></div></div>';
+};
+V.route = function () {
+  var p = placeById(S.p.id), pts = p.route.concat([p.pin]);
+  return '<div class="screen" style="height:100dvh"><div class="mapwrap" style="min-height:300px">' + mapSVG({ vb: fitVB(pts, 390 / 470), route: p.route.concat([p.pin]), pin: p.pin, pinName: p.name, extra: S.extra.filter(function (x) { return x.id !== p.id; }), dark: isDark() }) +
+    '<button class="iconbtn float" style="left:16px;top:16px" data-act="back" aria-label="Kembali">' + ic('back', 20) + '</button></div>' +
+    '<div class="sheet"><div class="handle"></div><div class="row gap12"><div class="thumb">' + (p.photo ? '<img src="' + p.photo + '" alt="">' : ic('building', 32, 'var(--accent)')) + '</div><div class="grow col gap4"><b style="font-size:16px">' + esc(p.name) + '</b><div class="meta"><span class="badge">' + esc(p.kat) + '</span><span class="badge ok">Buka</span></div><div class="row gap4 cap">' + ic('clock', 14, 'var(--body)') + mnt(p) + ' mnt jalan kaki · ' + p.m + ' m</div><div class="cap" style="font-weight:400">' + esc(p.loc) + '</div></div></div><button class="btn primary" data-act="start-nav" data-id="' + p.id + '">Arahkan Rute</button></div></div>';
+};
+V.nav = function () {
+  var p = placeById(S.p.id), pts = p.route.concat([p.pin]), st = stepsOf(p);
+  return '<div class="screen" style="height:100dvh"><div class="mapwrap" style="min-height:300px">' + mapSVG({ vb: fitVB(pts, 390 / 470), route: pts, pin: p.pin, pinName: p.name, dark: isDark() }) +
+    '<div class="dcard float" style="left:16px;right:16px;top:16px"><div class="ti" id="ti">' + ic(st[0] ? st[0].icn : 'straight', 28, '#fff') + '</div><div><div style="font-size:22px;font-weight:700" id="sd">' + (st[0] ? st[0].m : 0) + ' m</div><div style="font-size:13px;font-weight:500" id="stx">' + esc(st[0] ? st[0].txt : 'Menuju lokasi') + '</div></div></div></div>' +
+    '<div class="sheet" style="padding-top:18px"><div class="row" style="justify-content:space-between"><div><div style="font-size:22px;font-weight:700" id="eta">±' + mnt(p) + ' mnt</div><div class="cap" id="rem">' + p.m + ' m · Jalan kaki</div></div><span class="badge" style="padding:6px 12px;font-weight:600">Rute tercepat</span></div><div class="row gap8 panel" style="padding:12px;background:var(--bg)">' + ic('pin', 20, 'var(--accent)') + '<b class="grow" style="font-size:14px">' + esc(p.name) + ' · ' + esc(p.loc) + '</b></div><div class="row gap12"><button class="btn danger" style="width:110px;flex:none" data-act="end-nav">Akhiri</button><button class="btn primary" data-act="arrive" data-id="' + p.id + '">Saya Sudah Tiba</button></div></div></div>';
+};
+V.arrived = function () {
+  var p = placeById(S.p.id);
+  function r(i, l, v) { return '<div class="irow"><div class="ico" style="width:32px;height:32px">' + ic(i, 16, 'var(--accent)') + '</div><div><div class="lbl" style="font-size:11px">' + l + '</div><div class="val">' + esc(v) + '</div></div></div>'; }
+  return '<div class="screen pad" style="padding-top:110px;gap:14px;align-items:center;text-align:center"><div class="big" style="background:var(--ok-bg)">' + ic('check', 56, 'var(--ok)') + '</div><h1>Anda Telah Tiba</h1><div class="sub">Anda sudah sampai di ' + esc(p.name) + '. Semoga membantu!</div><div class="panel col" style="width:100%;text-align:left;margin-top:6px">' + r('pin', 'Tujuan', p.name) + r('map', 'Jarak tempuh', p.m + ' m') + r('clock', 'Waktu tempuh', '±' + mnt(p) + ' menit') + '</div><div class="col gap8" style="width:100%;margin-top:auto;padding-top:24px"><button class="btn primary" data-act="to-home">Selesai</button><button class="btn sec" data-act="route" data-id="' + p.id + '">Lihat di Denah</button></div></div>';
+};
+V.addloc = function () {
+  var N = S.nl, e = N.err || {};
+  return '<div class="screen">' + topbar('Tambah Lokasi Baru') + '<div class="pad col gap16" style="padding-bottom:120px">' +
+    '<div class="field"><label for="nl-name">Nama Lokasi <span class="req">*</span></label><div class="box' + (e.name ? ' err' : '') + '"><input id="nl-name" placeholder="Contoh: Gedung Serbaguna Lantai 2" value="' + esc(N.name) + '"></div>' + (e.name ? '<div class="errtxt">' + e.name + '</div>' : '') + '</div>' +
+    '<div class="field"><label>Kategori Lokasi <span class="req">*</span></label><div class="chips" id="nl-kats">' + ['Gedung', 'Fasilitas', 'Administrasi', 'Lainnya'].map(function (k) { return '<button class="chip' + (N.kat === k ? ' on' : '') + '" data-act="nl-kat" data-k="' + k + '">' + k + '</button>'; }).join('') + '</div></div>' +
+    '<div class="field"><label>Penentuan Titik pada Denah <span class="req">*</span></label><div class="hint">Ketuk denah untuk memilih titik lokasi.</div><div class="nlbox" id="nlbox"><div id="nlmap">' + mapSVG({ id: 'nlsvg', pick: N.point, dark: isDark() }) + '</div></div><div class="row gap4" style="font-size:12px;font-weight:600;color:var(--accent);min-height:18px" id="nlzone">' + (N.point ? ic('pin', 14, 'var(--accent)') + 'Dekat ' + esc(nearest(N.point)) : '') + '</div>' + (e.point ? '<div class="errtxt">' + e.point + '</div>' : '') + '</div>' +
+    '<div class="field"><label for="nl-desc">Deskripsi &amp; Patokan (Opsional)</label><textarea class="ta" id="nl-desc" rows="3" placeholder="Tambahkan informasi jam operasional atau patokan sekitar...">' + esc(N.desc) + '</textarea></div>' +
+    '<div class="field"><label>Unggah Foto Lokasi (Opsional)</label><div id="photoArea">' + photoBox(N.photo, N.photoName) + '</div></div></div>' +
+    '<div class="foot"><div class="row gap12"><button class="btn sec" style="width:120px;flex:none" data-act="back">Batal</button><button class="btn primary" data-act="nl-submit">Simpan Lokasi</button></div></div></div>';
+};
+
+/* ===== ADMIN ===== */
+function ago(t) { var m = Math.round((Date.now() - t) / 60000); if (m < 1) return 'baru saja'; if (m < 60) return m + ' menit lalu'; var h = Math.round(m / 60); if (h < 24) return h + ' jam lalu'; return Math.round(h / 24) + ' hari lalu'; }
+function reqCount() { var c = { menunggu: 0, disetujui: 0, ditolak: 0 }; S.reqs.forEach(function (r) { c[r.status]++; }); return c; }
+function mergeFasil(cur, arr) {
+  var base = (cur && cur.indexOf('Belum ada') !== 0) ? cur.split(',').map(function (x) { return x.trim(); }).filter(Boolean) : [];
+  arr.forEach(function (f) { if (!base.some(function (b) { return b.toLowerCase() === f.toLowerCase(); })) base.push(f); });
+  return base.join(', ');
+}
+function reqSummary(r) {
+  if (r.type === 'lokasi') return 'Nama, kategori, titik denah';
+  var a = []; if (r.jam) a.push('Jam operasional'); if (r.fasil && r.fasil.length) a.push('Fasilitas'); if (r.note) a.push('Catatan'); if (r.photo) a.push('Foto'); return a.join(', ');
+}
+function reqCard(r) {
+  var lok = r.type === 'lokasi';
+  return '<button class="panel col gap8" style="width:100%;padding:14px" data-act="admin-open" data-id="' + r.id + '"><div class="row gap12"><div class="ico" style="width:40px;height:40px;background:' + (lok ? 'var(--primary-bg)' : 'var(--accent-bg)') + '">' + ic(lok ? 'pin' : 'building', 20, lok ? 'var(--primary)' : 'var(--accent)') + '</div><div class="grow"><div style="font-weight:600">' + esc(r.name) + '</div><div class="cap" style="font-weight:400">' + esc(r.by) + ' · ' + ago(r.at) + '</div></div>' + ic('chevron', 20, 'var(--ph)') + '</div><div class="meta" style="flex-wrap:wrap"><span class="badge" style="background:' + (lok ? 'var(--primary-bg)' : 'var(--warn-bg)') + ';color:' + (lok ? 'var(--primary)' : 'var(--warn)') + '">' + (lok ? 'Lokasi Baru' : 'Pembaruan Info') + '</span>' + (r.status === 'disetujui' ? '<span class="badge ok">Disetujui</span>' : '') + (r.status === 'ditolak' ? '<span class="badge" style="background:var(--err-bg);color:var(--err)">Ditolak</span>' : '') + '<span class="cap" style="font-weight:400">' + esc(reqSummary(r)) + '</span></div></button>';
+}
+V.admin = function () {
+  var c = reqCount(), list = S.reqs.filter(function (r) { return r.status === S.atab; }).sort(function (a, b) { return b.at - a.at; });
+  var TABS = [['menunggu', 'Menunggu', 'var(--warn)'], ['disetujui', 'Disetujui', 'var(--ok)'], ['ditolak', 'Ditolak', 'var(--err)']];
+  return '<div class="screen"><div class="pad col gap16" style="padding-bottom:40px"><div class="row" style="justify-content:space-between"><div><h1>Panel Admin</h1><div class="sub" style="font-size:13px">Tinjau info dan lokasi dari pengguna</div></div><button class="iconbtn" style="background:var(--err-bg);border-color:transparent" data-act="logout" aria-label="Keluar">' + ic('logout', 22, 'var(--err)') + '</button></div>' +
+    '<div class="row gap8">' + TABS.map(function (t) { var on = S.atab === t[0]; return '<button class="panel col" style="flex:1;gap:2px;padding:12px;' + (on ? 'border:2px solid var(--primary);background:var(--primary-bg);padding:11px' : '') + '" data-act="atab" data-t="' + t[0] + '"><span style="font-size:22px;font-weight:700;color:' + t[2] + '">' + c[t[0]] + '</span><span class="cap">' + t[1] + '</span></button>'; }).join('') + '</div>' +
+    '<div class="col gap12">' + (list.length ? list.map(reqCard).join('') : '<div class="empty"><div class="sub">Tidak ada pengajuan.</div></div>') + '</div></div></div>';
+};
+function cmpRow(l, from, to) {
+  return '<div class="panel col gap8"><div class="lbl" style="font-weight:600">' + l + '</div><div class="row gap8"><span class="badge" style="background:var(--border);color:var(--body)">Saat ini</span><span class="grow" style="font-size:13px;color:var(--ph);' + (from !== '—' ? 'text-decoration:line-through' : '') + '">' + esc(from) + '</span></div><div class="row gap8" style="background:var(--ok-bg);border-radius:10px;padding:8px"><span class="badge" style="background:var(--ok);color:#fff">Diajukan</span><span class="grow" style="font-size:13px;font-weight:600">' + esc(to) + '</span></div></div>';
+}
+function reqById(id) { for (var i = 0; i < S.reqs.length; i++) if (S.reqs[i].id === id) return S.reqs[i]; return null; }
+V.adminreq = function () {
+  var r = reqById(S.p.id), p = placeById(r.placeId), lok = r.type === 'lokasi', body = '';
+  if (lok) {
+    body = p ? '<div class="panel col gap12"><div><div class="lbl">Nama lokasi</div><div class="val">' + esc(p.name) + '</div></div><div><div class="lbl">Kategori</div><div class="val">' + esc(p.kat) + '</div></div><div><div class="lbl">Posisi</div><div class="val">' + esc(p.loc) + '</div></div><div><div class="lbl">Deskripsi</div><div class="val" style="font-weight:500">' + esc(p.desc) + '</div></div>' + (p.photo ? '<img src="' + p.photo + '" alt="Foto lokasi" style="width:100%;max-height:160px;object-fit:cover;border-radius:12px">' : '') + '</div><div class="mapwrap" style="flex:none;border-radius:16px;border:1px solid var(--border)">' + mapSVG({ vb: fitVB([p.pin, [p.pin[0] + 1, p.pin[1] + 1]], 390 / 260), pin: p.pin, pinName: p.name, dark: isDark() }) + '</div>' : '<div class="panel sub">Lokasi ini sudah dihapus dari denah.</div>';
+  } else {
+    if (r.jam) body += cmpRow('Jam Operasional', p.jam, r.jam);
+    if (r.fasil && r.fasil.length) body += cmpRow('Fasilitas', p.fasil, mergeFasil(p.fasil, r.fasil));
+    if (r.note) body += cmpRow('Catatan', p.catatan || '—', r.note);
+    if (r.photo) body += '<div class="panel row gap12"><div class="thumb" style="width:64px;height:64px">' + ic('camera', 24, 'var(--accent)') + '</div><div><div class="lbl" style="font-weight:600">Foto baru</div><div class="val">' + esc(r.photo) + '</div></div></div>';
+  }
+  var status = r.status === 'menunggu' ? '' : '<div class="panel row gap12" style="background:' + (r.status === 'disetujui' ? 'var(--ok-bg)' : 'var(--err-bg)') + '">' + ic(r.status === 'disetujui' ? 'check' : 'x', 20, r.status === 'disetujui' ? 'var(--ok)' : 'var(--err)') + '<div><b>' + (r.status === 'disetujui' ? 'Pengajuan disetujui' : 'Pengajuan ditolak') + '</b>' + (r.reason ? '<div class="cap" style="font-weight:400">Alasan: ' + esc(r.reason) + (r.rnote ? ' · ' + esc(r.rnote) : '') + '</div>' : '') + '</div></div>';
+  return '<div class="screen">' + topbar('Tinjau Pengajuan') + '<div class="pad col gap12" style="padding-bottom:' + (r.status === 'menunggu' ? 170 : 24) + 'px"><div class="panel row gap12" style="padding:14px"><div class="ico" style="width:48px;height:48px;border-radius:12px">' + ic(lok ? 'pin' : 'building', 24, 'var(--accent)') + '</div><div class="grow col gap4"><b style="font-size:16px">' + esc(r.name) + '</b><div class="meta"><span class="badge" style="background:' + (lok ? 'var(--primary-bg)' : 'var(--warn-bg)') + ';color:' + (lok ? 'var(--primary)' : 'var(--warn)') + '">' + (lok ? 'Lokasi Baru' : 'Pembaruan Info') + '</span></div><div class="cap" style="font-weight:400">Diajukan oleh ' + esc(r.by) + ' · ' + ago(r.at) + '</div></div></div>' + status + (lok ? '' : '<b style="font-size:14px">Perubahan yang Diajukan</b>') + body + '</div>' +
+    (r.status === 'menunggu' ? '<div class="foot"><div class="cap" style="text-align:center;font-weight:400">' + (lok ? 'Lokasi tetap berlabel Belum diverifikasi sampai Anda menyetujuinya.' : 'Info baru tampil ke pengguna setelah Anda menyetujuinya.') + '</div><div class="row gap12"><button class="btn danger" style="width:120px;flex:none" data-act="reject-open" data-id="' + r.id + '">Tolak</button><button class="btn primary" data-act="approve" data-id="' + r.id + '">Setujui</button></div></div>' : '') + '</div>';
+};
+function approveReq(id) {
+  var r = reqById(id), p = placeById(r.placeId); r.status = 'disetujui'; r.at2 = Date.now();
+  if (r.type === 'info' && p) { var o = S.over[p.id] || {}; if (r.jam) o.jam = r.jam; if (r.fasil && r.fasil.length) o.fasil = mergeFasil(p.fasil, r.fasil); if (r.note) o.catatan = r.note; S.over[p.id] = o; store.set('jk_over', S.over); applyOver(p); }
+  if (r.type === 'lokasi' && p) { p.verified = true; saveExtra(); }
+  store.set('jk_reqs', S.reqs); back(); toast(r.type === 'lokasi' ? 'Lokasi diverifikasi.' : 'Info disetujui dan sudah diterapkan.');
+}
+function rejectReq() {
+  var r = reqById(S.rej.id); r.status = 'ditolak'; r.reason = S.rej.reason; r.rnote = (S.rej.note || '').trim();
+  if (r.type === 'lokasi') { S.extra = S.extra.filter(function (x) { return x.id !== r.placeId; }); saveExtra(); }
+  store.set('jk_reqs', S.reqs); S.modal = null; S.rej = null; back(); toast('Pengajuan ditolak dan pengguna diberi tahu.', true);
+}
+
+/* ===== RENDER ===== */
+function render() {
+  var h = V[S.view] ? V[S.view]() : '';
+  app.innerHTML = h + modalHTML();
+  var af = AFTER[S.view]; if (af) af();
+}
+var AFTER = {};
+AFTER.splash = function () { S.timers.push(setTimeout(function () { if (S.user && S.user.remember) { S.role = S.user.role || 'user'; go(S.role === 'admin' ? 'admin' : 'home', {}, { reset: true }); } else go('login', {}, { reset: true }); }, 2600)); };
+AFTER.search = function () { var i = document.getElementById('si'); if (i) { i.focus(); var v = i.value; i.value = ''; i.value = v; } };
+AFTER.addloc = function () {
+  var w = document.getElementById('nlmap'); if (!w) return;
+  w.addEventListener('click', function (e) {
+    var svg = document.getElementById('nlsvg'); if (!svg) return;
+    var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; var m = pt.matrixTransform(svg.getScreenCTM().inverse());
+    if (m.x < 0 || m.y < 0 || m.x > 1600 || m.y > 2300) return;
+    S.nl.point = [Math.round(m.x), Math.round(m.y)]; S.nl.err = S.nl.err || {}; delete S.nl.err.point;
+    var box = document.getElementById('nlbox'), st = box ? box.scrollTop : 0;
+    w.innerHTML = mapSVG({ id: 'nlsvg', pick: S.nl.point, dark: isDark() }); if (box) box.scrollTop = st;
+    document.getElementById('nlzone').innerHTML = ic('pin', 14, 'var(--accent)') + 'Dekat ' + esc(nearest(S.nl.point));
+  });
+};
+AFTER.nav = function () {
+  var p = placeById(S.p.id), st = stepsOf(p), path = document.getElementById('rp'); if (!path) return;
+  var L = path.getTotalLength(), t = 0, total = st.reduce(function (a, s) { return a + s.len; }, 0);
+  S.timers.push(setInterval(function () {
+    t += 80 / 16000; if (t >= 1) { clearTimers(); go('arrived', { id: p.id }, { replace: true }); return; }
+    var pt = path.getPointAtLength(L * t), d = document.getElementById('udot'), r = document.getElementById('uring');
+    if (d) { d.setAttribute('cx', pt.x); d.setAttribute('cy', pt.y); r.setAttribute('cx', pt.x); r.setAttribute('cy', pt.y); }
+    var cov = total * t, acc = 0, idx = 0, left = 0;
+    for (var i = 0; i < st.length; i++) { if (cov <= acc + st[i].len) { idx = i; left = acc + st[i].len - cov; break; } acc += st[i].len; idx = i; }
+    var s = st[idx]; var rem = Math.max(5, Math.round(p.m * (1 - t) / 5) * 5);
+    var e1 = document.getElementById('sd'); if (e1) e1.textContent = Math.max(5, Math.round(left * MS / 5) * 5) + ' m';
+    var e2 = document.getElementById('stx'); if (e2) e2.textContent = s.txt;
+    var e3 = document.getElementById('ti'); if (e3 && e3.getAttribute('data-i') !== s.icn) { e3.innerHTML = ic(s.icn, 28, '#fff'); e3.setAttribute('data-i', s.icn); }
+    var e4 = document.getElementById('rem'); if (e4) e4.textContent = rem + ' m · Jalan kaki';
+    var e5 = document.getElementById('eta'); if (e5) e5.textContent = '±' + Math.max(1, Math.ceil(rem / 80)) + ' mnt';
+  }, 80));
+};
+
+/* ===== EVENTS ===== */
+function updateRes() { var r = document.getElementById('res'); if (r) r.innerHTML = resultsHTML(); }
+function newInfo() { return { jam: '', fasil: [], note: '', photo: null, photoName: '' }; }
+function newNL(name) { return { name: name || '', kat: 'Gedung', desc: '', point: null, photo: null, photoName: '', err: {} }; }
+function doLogin() {
+  var em = (document.getElementById('em').value || '').trim(), pw = document.getElementById('pw').value || '', rm = document.getElementById('rm').checked, e = {};
+  if (!em) e.em = 'Email kampus wajib diisi.'; else if (!/^[^\s@]+@[^\s@]+\.ac\.id$/i.test(em)) e.em = 'Gunakan email kampus berakhiran .ac.id';
+  if (!pw) e.pw = 'Kata sandi wajib diisi.'; else if (pw.length < 6) e.pw = 'Kata sandi minimal 6 karakter.';
+  if (e.em || e.pw) { S.p = { em: em, pw: pw, rm: rm, err: e }; render(); return; }
+  var nm = em.split('@')[0].replace(/[._-]+/g, ' '); nm = nm.charAt(0).toUpperCase() + nm.slice(1);
+  var role = /^admin([._-].*)?$/i.test(em.split('@')[0]) ? 'admin' : 'user'; if (role === 'admin') nm = 'Admin';
+  S.user = { email: em, name: nm, remember: rm, role: role }; S.role = role; store.set('jk_user', rm ? S.user : null); S.pw = false; S.cat = 'Semua'; S.atab = 'menunggu'; go(role === 'admin' ? 'admin' : 'home', {}, { reset: true });
+}
+function submitInfo() {
+  var I = S.info; var has = I.jam.trim() || I.fasil.length || I.note.trim() || I.photo;
+  if (!has) { var er = document.getElementById('ierr'); if (er) er.textContent = 'Isi minimal satu informasi tambahan sebelum mengirim.'; return; }
+  var pl = placeById(S.p.id); S.reqs.push({ id: 'r' + Date.now(), type: 'info', placeId: S.p.id, name: pl ? pl.name : '', by: (S.user && S.user.email) || 'pengguna@kampus.ac.id', at: Date.now(), status: 'menunggu', jam: I.jam.trim(), fasil: I.fasil.slice(), note: I.note.trim(), photo: I.photoName || '' });
+  store.set('jk_reqs', S.reqs); var id = S.p.id; S.info = null; go('sent', { id: id }, { replace: true });
+}
+function submitNL() {
+  var N = S.nl, e = {};
+  if (!N.name.trim()) e.name = 'Nama lokasi wajib diisi.'; if (!N.point) e.point = 'Pilih titik lokasi pada denah.';
+  if (e.name || e.point) { N.err = e; render(); return; }
+  var m = Math.max(10, Math.round(dist(START, N.point) * MS / 10) * 10), maxOrd = Math.max.apply(null, allPlaces().map(function (p) { return p.ord; }));
+  var p = { id: 'x' + Date.now(), name: N.name.trim(), kat: N.kat, loc: 'Dekat ' + nearest(N.point), desc: N.desc.trim() || 'Belum ada deskripsi.', jam: 'Belum ada informasi', fasil: 'Belum ada informasi', m: m, visits: 0, ord: maxOrd + 1, pin: N.point, route: [START, N.point], bld: null, kw: '', custom: true, verified: false, photo: N.photo };
+  S.extra.push(p); var keep = S.extra.map(function (x) { var c = {}; for (var k in x) c[k] = x[k]; if (c.photo && c.photo.length > 150000) c.photo = null; return c; }); store.set('jk_extra', keep);
+  S.reqs.push({ id: 'r' + Date.now(), type: 'lokasi', placeId: p.id, name: p.name, by: (S.user && S.user.email) || 'pengguna@kampus.ac.id', at: Date.now(), status: 'menunggu' }); store.set('jk_reqs', S.reqs);
+  S.nl = null; S.cat = 'Semua'; go('home', {}, { reset: true }); toast('Lokasi berhasil ditambahkan ke denah! Admin akan memverifikasinya.');
+}
+app.addEventListener('click', function (ev) {
+  var el = ev.target.closest('[data-act]'); if (!el) return;
+  var a = el.getAttribute('data-act'), d = el.dataset;
+  if (el.getAttribute('data-stop')) return;
+  switch (a) {
+    case 'login': doLogin(); break;
+    case 'toggle-pw': var pv = document.getElementById('pw'); var em0 = document.getElementById('em'); S.p = { em: em0.value, pw: pv.value, rm: document.getElementById('rm').checked }; S.pw = !S.pw; render(); break;
+    case 'tab': S.view === d.t || go(d.t, {}, { replace: S.view === 'home' || S.view === 'map' || S.view === 'rec' }); break;
+    case 'cat': S.cat = d.c; render(); break;
+    case 'search': S.q = ''; go('search'); break;
+    case 'back': back(); break;
+    case 'to-home': go('home', {}, { reset: true }); break;
+    case 'logout': S.modal = 'logout'; render(); break;
+    case 'modal-close': if (ev.target === el || el.tagName === 'BUTTON') { S.modal = null; render(); } break;
+    case 'logout-yes': S.modal = null; S.user = null; S.role = 'user'; store.set('jk_user', null); S.pw = false; go('login', {}, { reset: true }); break;
+    case 'detail': if (d.from !== 'search' && S.view === 'search') {} go('detail', { id: d.id }); if (S.view === 'detail' && S.q.trim() && d.from === 'search') { var qq = S.q.trim(); S.recent = [qq].concat(S.recent.filter(function (r) { return r.toLowerCase() !== qq.toLowerCase(); })).slice(0, 6); store.set('jk_recent', S.recent); } break;
+    case 'bld': var pid = (function () { var m = { kantin: 'kantin', kapanjin: 'kapanjin', musholla: 'musholla', campaka: 'campaka', daramista: 'daramista', tuan: 'tuan', gor: 'gor' }; return m[d.b]; })(); if (pid) go('detail', { id: pid }); else toast('Tempat ini belum punya detail info.', true); break;
+    case 'recent-use': S.q = S.recent[+d.i]; render(); break;
+    case 'recent-del': S.recent.splice(+d.i, 1); store.set('jk_recent', S.recent); updateRes(); break;
+    case 'recent-clear': S.recent = []; store.set('jk_recent', S.recent); updateRes(); break;
+    case 'clear-q': case 'reset-q': S.q = ''; var si = document.getElementById('si'); if (si) { si.value = ''; si.focus(); } updateRes(); break;
+    case 'addloc': S.nl = newNL(d.n || (S.view === 'search' ? S.q.trim() : '')); go('addloc'); break;
+    case 'sort-toggle': S.dd = !S.dd; render(); break;
+    case 'sort-set': S.sort = d.s; S.dd = false; render(); break;
+    case 'info-less': S.info = newInfo(); go('addinfo', { id: d.id }); break;
+    case 'info-ok': go('route', { id: d.id }); break;
+    case 'route': go('route', { id: d.id }); break;
+    case 'chip-f': var f = d.f, ix = S.info.fasil.indexOf(f); if (ix >= 0) S.info.fasil.splice(ix, 1); else S.info.fasil.push(f); el.classList.toggle('on'); break;
+    case 'photo-clear': var tgt = S.view === 'addinfo' ? S.info : S.nl; tgt.photo = null; tgt.photoName = ''; document.getElementById('photoArea').innerHTML = photoBox(null); break;
+    case 'submit-info': submitInfo(); break;
+    case 'start-nav': go('nav', { id: d.id }); break;
+    case 'end-nav': back(); break;
+    case 'arrive': clearTimers(); go('arrived', { id: d.id }, { replace: true }); break;
+    case 'nl-kat': S.nl.kat = d.k; Array.prototype.forEach.call(document.querySelectorAll('#nl-kats .chip'), function (c) { c.classList.toggle('on', c.getAttribute('data-k') === d.k); }); break;
+    case 'nl-submit': submitNL(); break;
+    case 'atab': S.atab = d.t; render(); break;
+    case 'admin-open': go('adminreq', { id: d.id }); break;
+    case 'approve': approveReq(d.id); break;
+    case 'reject-open': S.rej = { id: d.id, reason: REASONS[0], note: '' }; S.modal = 'reject'; render(); break;
+    case 'rej-r': S.rej.reason = d.r; Array.prototype.forEach.call(document.querySelectorAll('.rjchip'), function (c) { c.classList.toggle('on', c.getAttribute('data-r') === d.r); }); break;
+    case 'reject-send': rejectReq(); break;
+  }
+});
+app.addEventListener('input', function (e) {
+  var id = e.target.id;
+  if (id === 'si') { S.q = e.target.value; updateRes(); }
+  else if (id === 'i-jam') S.info.jam = e.target.value;
+  else if (id === 'i-note') S.info.note = e.target.value;
+  else if (id === 'nl-name') { S.nl.name = e.target.value; if (S.nl.err) delete S.nl.err.name; }
+  else if (id === 'nl-desc') S.nl.desc = e.target.value;
+  else if (id === 'rj-note' && S.rej) S.rej.note = e.target.value;
+});
+app.addEventListener('change', function (e) {
+  if (e.target.id !== 'photo') return;
+  var f = e.target.files && e.target.files[0], tgt = S.view === 'addinfo' ? S.info : S.nl;
+  readPhoto(f, function (data, name) { tgt.photo = data; tgt.photoName = name; document.getElementById('photoArea').innerHTML = photoBox(data, name); }, function (msg) { toast(msg, true); e.target.value = ''; });
+});
+app.addEventListener('keydown', function (e) { if (e.key === 'Enter' && S.view === 'login' && (e.target.id === 'em' || e.target.id === 'pw')) doLogin(); });
+document.addEventListener('click', function (e) { if (S.dd && !e.target.closest('.pop') && !e.target.closest('[data-act="sort-toggle"]')) { S.dd = false; render(); } });
+
+render();
+})();
+</script>
+</body>
+</html>
